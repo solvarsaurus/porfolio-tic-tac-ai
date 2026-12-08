@@ -80,9 +80,7 @@ IDENTIFICATION DIVISION.
                PERFORM ASK-REPLAY
            END-PERFORM.
 
-           DISPLAY " "
-           DISPLAY "THANKS FOR PLAYING TIC TAC TOE CAT. MEOW!"
-           STOP RUN.
+           PERFORM SAY-GOODBYE.
 
        *> ---------------------------------------------------
        *> INITIALIZATION
@@ -135,6 +133,8 @@ IDENTIFICATION DIVISION.
                DISPLAY "HUMAN (X), ENTER ROW (1-3) AND COL (1-3): " 
                    WITH NO ADVANCING
                ACCEPT RAW-INPUT
+                   ON EXCEPTION PERFORM END-OF-INPUT
+               END-ACCEPT
                
                *> ENSURE NUMERIC BEFORE MOVING TO PIC 9
                IF RAW-ROW IS NUMERIC AND RAW-COL IS NUMERIC
@@ -402,7 +402,19 @@ IDENTIFICATION DIVISION.
 
        ASK-REPLAY.
            DISPLAY "PLAY AGAIN? (Y/N): " WITH NO ADVANCING.
-           ACCEPT PLAY-AGAIN-FLAG.
+           ACCEPT PLAY-AGAIN-FLAG
+               ON EXCEPTION PERFORM END-OF-INPUT
+           END-ACCEPT.
+
+       END-OF-INPUT.
+           DISPLAY " "
+           DISPLAY "END OF INPUT."
+           PERFORM SAY-GOODBYE.
+
+       SAY-GOODBYE.
+           DISPLAY " "
+           DISPLAY "THANKS FOR PLAYING TIC TAC TOE CAT. MEOW!"
+           STOP RUN.
 
        *> ---------------------------------------------------
        *> VISUALS
