@@ -401,10 +401,16 @@ IDENTIFICATION DIVISION.
            DISPLAY "+-----------------------------+".
 
        ASK-REPLAY.
-           DISPLAY "PLAY AGAIN? (Y/N): " WITH NO ADVANCING.
-           ACCEPT PLAY-AGAIN-FLAG
-               ON EXCEPTION PERFORM END-OF-INPUT
-           END-ACCEPT.
+           MOVE SPACE TO PLAY-AGAIN-FLAG
+           PERFORM UNTIL PLAY-AGAIN-YES OR PLAY-AGAIN-NO
+               DISPLAY "PLAY AGAIN? (Y/N): " WITH NO ADVANCING
+               ACCEPT PLAY-AGAIN-FLAG
+                   ON EXCEPTION PERFORM END-OF-INPUT
+               END-ACCEPT
+               IF NOT PLAY-AGAIN-YES AND NOT PLAY-AGAIN-NO
+                   DISPLAY "PLEASE ENTER Y OR N."
+               END-IF
+           END-PERFORM.
 
        END-OF-INPUT.
            DISPLAY " "
