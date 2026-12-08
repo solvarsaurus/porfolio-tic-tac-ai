@@ -40,6 +40,7 @@ IDENTIFICATION DIVISION.
        01  RAW-INPUT.
            05  RAW-ROW            PIC X(1).
            05  RAW-COL            PIC X(1).
+           05  RAW-REST           PIC X(8).
        01  PARSED-INPUT.
            05  ROW-IDX            PIC 9(1).
            05  COL-IDX            PIC 9(1).
@@ -138,6 +139,7 @@ IDENTIFICATION DIVISION.
                
                *> ENSURE NUMERIC BEFORE MOVING TO PIC 9
                IF RAW-ROW IS NUMERIC AND RAW-COL IS NUMERIC
+                  AND RAW-REST = SPACES
                    MOVE RAW-ROW TO ROW-IDX
                    MOVE RAW-COL TO COL-IDX
                    
@@ -154,7 +156,7 @@ IDENTIFICATION DIVISION.
                        DISPLAY "COORDINATES OUT OF RANGE (1-3)."
                    END-IF
                ELSE
-                   DISPLAY "INVALID INPUT. USE NUMBERS ONLY."
+                   DISPLAY "INVALID INPUT. ENTER TWO DIGITS, E.G. 22."
                END-IF
            END-PERFORM.
 
