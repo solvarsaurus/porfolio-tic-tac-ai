@@ -383,13 +383,13 @@ IDENTIFICATION DIVISION.
                DISPLAY "/_____/   U"
                DISPLAY " "
                IF WINNER-TOKEN = 'X'
-                   ADD 1 TO HUMAN-SCORE
+                   ADD 1 TO HUMAN-SCORE ON SIZE ERROR CONTINUE END-ADD
                ELSE
-                   ADD 1 TO AI-SCORE
+                   ADD 1 TO AI-SCORE ON SIZE ERROR CONTINUE END-ADD
                END-IF
            ELSE
                DISPLAY "GAME DRAW! THE CAT IS UNIMPRESSED."
-               ADD 1 TO DRAW-SCORE
+               ADD 1 TO DRAW-SCORE ON SIZE ERROR CONTINUE END-ADD
            END-IF.
            PERFORM DISPLAY-SCORE.
 

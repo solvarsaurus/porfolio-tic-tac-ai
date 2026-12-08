@@ -8,8 +8,8 @@ cobc -x -free TIC_TAC_TOE.cob -o "$BIN" || { echo "FAIL: compile"; exit 1; }
 
 pass=0 fail=0
 check() { if [ "$2" = yes ]; then pass=$((pass+1)); echo "PASS: $1"; else fail=$((fail+1)); echo "FAIL: $1"; fi; }
-# Feed $1 (printf format) to the game. A game that loops is cut off after 5 s or 5000 lines.
-play() { printf "$1" | timeout 5 "$BIN" 2>/dev/null | head -n 5000; }
+# Feed $1 (printf format) to the game. A game that loops is cut off after 5 s or 50000 lines.
+play() { printf "$1" | timeout 5 "$BIN" 2>/dev/null | head -n 50000; }
 has() { grep -qF -- "$2" <<<"$1" && echo yes || echo no; }
 # The game 22,33,31 has exactly 3 move prompts. A 4th prompt means a second game started.
 one_game() { [ "$(grep -o 'ENTER ROW' <<<"$1" | wc -l)" = 3 ] && echo yes || echo no; }
@@ -44,7 +44,7 @@ check "AI score after 100 wins shows 99" "$( [ "$(grep 'TIC TAC CAT (O)' <<<"$ou
 games=0 wins=0 draws=0 losses=0
 explore() {
     local out cells c
-    out=$(printf '%s' "$1" | timeout 5 "$BIN" 2>/dev/null | head -n 5000)
+    out=$(printf '%s' "$1" | timeout 5 "$BIN" 2>/dev/null | head -n 50000)
     case $out in
         *"WINNER: X"*) games=$((games+1)); losses=$((losses+1)); echo "  AI LOST:" $1; return ;;
         *"WINNER: O"*) games=$((games+1)); wins=$((wins+1)); return ;;
