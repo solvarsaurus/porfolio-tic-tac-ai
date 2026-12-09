@@ -1,4 +1,4 @@
-IDENTIFICATION DIVISION.
+       IDENTIFICATION DIVISION.
        PROGRAM-ID. TIC-TAC-TOE-CAT.
        AUTHOR. ANDY - SOLVARSAURUS GITHUB.
 
@@ -35,7 +35,7 @@ IDENTIFICATION DIVISION.
            05  DRAW-SCORE         PIC 9(2) VALUE 0.
 
        *> ---------------------------------------------------
-       *> ROBUST INPUT HANDLING
+       *> HUMAN INPUT
        *> ---------------------------------------------------
        01  RAW-INPUT.
            05  RAW-ROW            PIC X(1).
@@ -114,7 +114,7 @@ IDENTIFICATION DIVISION.
            SET GAME-IN-PROGRESS TO TRUE.
            MOVE ' ' TO WINNER-TOKEN.
            SET PLAYER-HUMAN TO TRUE.
-           
+
            MOVE SPACES TO GAME-BOARD.
 
        *> ---------------------------------------------------
@@ -123,7 +123,7 @@ IDENTIFICATION DIVISION.
        PLAY-MATCH.
            PERFORM UNTIL NOT GAME-IN-PROGRESS
                PERFORM DISPLAY-BOARD
-               
+
                IF PLAYER-HUMAN
                    PERFORM GET-HUMAN-MOVE
                ELSE
@@ -131,7 +131,7 @@ IDENTIFICATION DIVISION.
                END-IF
 
                PERFORM CHECK-GAME-STATUS
-               
+
                IF GAME-IN-PROGRESS
                    PERFORM SWITCH-TURN
                END-IF
@@ -145,24 +145,24 @@ IDENTIFICATION DIVISION.
            END-IF.
 
        *> ---------------------------------------------------
-       *> HUMAN LOGIC (ROBUST INPUT)
+       *> HUMAN MOVE
        *> ---------------------------------------------------
        GET-HUMAN-MOVE.
            SET INPUT-IS-INVALID TO TRUE.
            PERFORM UNTIL INPUT-IS-VALID
-               DISPLAY "HUMAN (X), ENTER ROW (1-3) AND COL (1-3): " 
+               DISPLAY "HUMAN (X), ENTER ROW (1-3) AND COL (1-3): "
                    WITH NO ADVANCING
                ACCEPT RAW-INPUT
                    ON EXCEPTION PERFORM END-OF-INPUT
                END-ACCEPT
-               
+
                *> ENSURE NUMERIC BEFORE MOVING TO PIC 9
                IF RAW-ROW IS NUMERIC AND RAW-COL IS NUMERIC
                   AND RAW-REST = SPACES
                    MOVE RAW-ROW TO ROW-IDX
                    MOVE RAW-COL TO COL-IDX
-                   
-                   IF ROW-IDX >= 1 AND ROW-IDX <= 3 AND 
+
+                   IF ROW-IDX >= 1 AND ROW-IDX <= 3 AND
                       COL-IDX >= 1 AND COL-IDX <= 3
                        IF BOARD-COL(ROW-IDX, COL-IDX) = ' '
                            MOVE 'X' TO BOARD-COL(ROW-IDX, COL-IDX)
@@ -389,8 +389,8 @@ IDENTIFICATION DIVISION.
            DISPLAY " "
            DISPLAY "    1   2   3"
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
-               DISPLAY I "  " BOARD-COL(I, 1) " | " 
-                              BOARD-COL(I, 2) " | " 
+               DISPLAY I "  " BOARD-COL(I, 1) " | "
+                              BOARD-COL(I, 2) " | "
                               BOARD-COL(I, 3)
                IF I < 3
                    DISPLAY "   ---|---|---"
