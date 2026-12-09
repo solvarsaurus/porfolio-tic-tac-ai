@@ -73,12 +73,21 @@ IDENTIFICATION DIVISION.
                88  MOVE-FOUND          VALUE 'Y'.
                88  MOVE-NOT-FOUND      VALUE 'N'.
            05  SCAN-TOKEN         PIC X(1).
+           05  THREATS            PIC 9(1).
+           05  THREAT-R           PIC 9(1).
+           05  THREAT-C           PIC 9(1).
+           05  FORK-FLAG          PIC X(1).
+               88  FORK-FOUND          VALUE 'Y'.
+               88  FORK-NOT-FOUND      VALUE 'N'.
+           05  FORK-R             PIC 9(1).
+           05  FORK-C             PIC 9(1).
 
        01  COUNTERS.
            05  I                  PIC 9(1).
            05  L                  PIC 9(1).
            05  K                  PIC 9(1).
            05  P                  PIC 9(2).
+           05  Q                  PIC 9(2).
            05  TOKEN-COUNT        PIC 9(1).
            05  EMPTY-COUNT        PIC 9(1).
            05  EMPTY-ROW          PIC 9(1).
@@ -173,15 +182,39 @@ IDENTIFICATION DIVISION.
        *> ---------------------------------------------------
        *> AI LOGIC
        *> ---------------------------------------------------
+       *> 1. WIN  2. BLOCK  3. FORK  4. BLOCK FORK  5. FIRST FREE CELL.
+       *> STEPS 3-5 TRY CELLS IN PREFERENCE ORDER: CENTRE, CORNERS, EDGES.
        GET-AI-MOVE.
            DISPLAY "THE CAT IS PLOTTING..."
            SET MOVE-NOT-FOUND TO TRUE
            MOVE 'O' TO SCAN-TOKEN
-           PERFORM FIND-TWO-IN-LINE
-           IF MOVE-NOT-FOUND
+           PERFORM COUNT-THREATS
+           IF THREATS = 0
                MOVE 'X' TO SCAN-TOKEN
-               PERFORM FIND-TWO-IN-LINE
+               PERFORM COUNT-THREATS
            END-IF
+           IF THREATS > 0
+               MOVE THREAT-R TO BEST-ROW
+               MOVE THREAT-C TO BEST-COL
+               SET MOVE-FOUND TO TRUE
+           END-IF
+
+           IF MOVE-NOT-FOUND
+               MOVE 'O' TO SCAN-TOKEN
+               PERFORM FIND-FORK
+               IF FORK-FOUND
+                   MOVE FORK-R TO BEST-ROW
+                   MOVE FORK-C TO BEST-COL
+                   SET MOVE-FOUND TO TRUE
+               END-IF
+           END-IF
+
+           PERFORM VARYING P FROM 1 BY 1 UNTIL P > 9 OR MOVE-FOUND
+               IF BOARD-COL(PREF-R(P), PREF-C(P)) = ' '
+                   PERFORM TRY-BLOCK-FORK
+               END-IF
+           END-PERFORM
+
            PERFORM VARYING P FROM 1 BY 1 UNTIL P > 9 OR MOVE-FOUND
                IF BOARD-COL(PREF-R(P), PREF-C(P)) = ' '
                    MOVE PREF-R(P) TO BEST-ROW
@@ -192,14 +225,60 @@ IDENTIFICATION DIVISION.
            MOVE 'O' TO BOARD-COL(BEST-ROW, BEST-COL)
            ADD 1 TO MOVES-COUNT.
 
-       *> WIN OR BLOCK: A LINE WITH TWO SCAN-TOKENS AND ONE EMPTY CELL
-       FIND-TWO-IN-LINE.
-           PERFORM VARYING L FROM 1 BY 1 UNTIL L > 8 OR MOVE-FOUND
+       *> TAKE CELL P IF X CANNOT MAKE A FORK ON ITS NEXT MOVE. WHEN THE
+       *> MOVE MAKES AN O THREAT, X MUST BLOCK IT, SO ONLY THAT CELL COUNTS.
+       TRY-BLOCK-FORK.
+           MOVE 'O' TO BOARD-COL(PREF-R(P), PREF-C(P))
+           MOVE 'O' TO SCAN-TOKEN
+           PERFORM COUNT-THREATS
+           MOVE 'X' TO SCAN-TOKEN
+           IF THREATS > 0
+               MOVE THREAT-R TO FORK-R
+               MOVE THREAT-C TO FORK-C
+               MOVE 'X' TO BOARD-COL(FORK-R, FORK-C)
+               PERFORM COUNT-THREATS
+               MOVE ' ' TO BOARD-COL(FORK-R, FORK-C)
+               IF THREATS < 2
+                   SET MOVE-FOUND TO TRUE
+               END-IF
+           ELSE
+               PERFORM FIND-FORK
+               IF FORK-NOT-FOUND
+                   SET MOVE-FOUND TO TRUE
+               END-IF
+           END-IF
+           MOVE ' ' TO BOARD-COL(PREF-R(P), PREF-C(P))
+           IF MOVE-FOUND
+               MOVE PREF-R(P) TO BEST-ROW
+               MOVE PREF-C(P) TO BEST-COL
+           END-IF.
+
+       *> FIRST FREE CELL (PREFERENCE ORDER) WHERE SCAN-TOKEN MAKES 2 THREATS
+       FIND-FORK.
+           SET FORK-NOT-FOUND TO TRUE
+           PERFORM VARYING Q FROM 1 BY 1 UNTIL Q > 9 OR FORK-FOUND
+               IF BOARD-COL(PREF-R(Q), PREF-C(Q)) = ' '
+                   MOVE SCAN-TOKEN TO BOARD-COL(PREF-R(Q), PREF-C(Q))
+                   PERFORM COUNT-THREATS
+                   MOVE ' ' TO BOARD-COL(PREF-R(Q), PREF-C(Q))
+                   IF THREATS >= 2
+                       MOVE PREF-R(Q) TO FORK-R
+                       MOVE PREF-C(Q) TO FORK-C
+                       SET FORK-FOUND TO TRUE
+                   END-IF
+               END-IF
+           END-PERFORM.
+
+       *> THREAT = A LINE WITH TWO SCAN-TOKENS AND ONE EMPTY CELL.
+       *> THREATS = HOW MANY. THREAT-R/C = THE EMPTY CELL OF THE LAST ONE.
+       COUNT-THREATS.
+           MOVE 0 TO THREATS
+           PERFORM VARYING L FROM 1 BY 1 UNTIL L > 8
                PERFORM COUNT-LINE
                IF TOKEN-COUNT = 2 AND EMPTY-COUNT = 1
-                   MOVE EMPTY-ROW TO BEST-ROW
-                   MOVE EMPTY-COL TO BEST-COL
-                   SET MOVE-FOUND TO TRUE
+                   ADD 1 TO THREATS
+                   MOVE EMPTY-ROW TO THREAT-R
+                   MOVE EMPTY-COL TO THREAT-C
                END-IF
            END-PERFORM.
 
