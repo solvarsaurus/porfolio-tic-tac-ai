@@ -1,9 +1,9 @@
-<h1 align="center">Tic Tac Toe Cat</h1>
-
 <p align="center">
-  <b>Tic-tac-toe in COBOL against a rule-based AI opponent, with a session score.</b>
+  <img src="docs/assets/logo.jpg" alt="Logo: the letter S with an ESP32 board, wires and an SSD" width="180">
 </p>
 
+<h1 align="center">Tic Tac Toe Cat</h1>
+<p align="center"><b>Tic-tac-toe in COBOL against a rule-based AI opponent, with a session score.</b></p>
 <p align="center">
   <img alt="COBOL" src="https://img.shields.io/badge/language-COBOL-005CA5">
   <img alt="GnuCOBOL 3.x" src="https://img.shields.io/badge/compiler-GnuCOBOL%203.x-555555">
@@ -20,6 +20,48 @@ You need [GnuCOBOL](https://gnucobol.sourceforge.io/) 3.x. The source is free-fo
 ```bash
 cobc -x -free TIC_TAC_TOE.cob -o tictactoe
 ./tictactoe
+```
+
+## How it works
+
+```mermaid
+flowchart TD
+  subgraph Session
+    S([Show title]) --> N["New game: clear board, X moves first"]
+    R{"Play again? (Y/N)"} -- Y --> N
+    R -- "other answer" --> R
+    R -- N --> E(["Thanks, stop"])
+  end
+  subgraph Game["One game"]
+    N --> B[Show board]
+    B --> T{Whose turn?}
+    T -- X --> H["Read move, e.g. 22"]
+    H --> V{"Two digits, 1-3, free square?"}
+    V -- no --> H
+    C{Mover has a line of three?}
+    C -- yes --> W["Show winner, add to score (max 99)"]
+    C -- no --> D{9 moves made?}
+    D -- yes --> DR["Show draw, add to score (max 99)"]
+    D -- no --> SW[Switch turn] --> B
+  end
+  subgraph AI["AI move (O)"]
+    A1{Can O win?} -- no --> A2{Must O block X?}
+    A2 -- no --> A3{Square that makes 2 O threats?}
+    A3 -- no --> A4{"Square after which X cannot fork? (centre, corners, edges)"}
+    A4 -- no --> A5["First free square, same order"]
+    A1 -- yes --> P[Play that square]
+    A2 -- yes --> P
+    A3 -- yes --> P
+    A4 -- yes --> P
+  end
+  T -- O --> A1
+  V -- yes --> C
+  P --> C
+  A5 --> C
+  W --> R
+  DR --> R
+  H -.->|"end of input"| E
+  R -.->|"end of input"| E
 ```
 
 ## How to play
@@ -76,6 +118,7 @@ docker run --rm -v "$PWD":/w debian:trixie-slim bash -c \
 TIC_TAC_TOE.cob   the program
 test.sh           the checks
 LICENSE           MIT licence
+docs/assets/      the logo
 ```
 
 ## License
